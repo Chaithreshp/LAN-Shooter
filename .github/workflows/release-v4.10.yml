@@ -1,0 +1,35 @@
+name: Publish LAN Shooter v4.10
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v4.10.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify signed APK and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo 'ccfa12acc2a024da79268c5d758cad1d35cc528916f523944471496bf7c23417  downloads/LAN-Shooter-v4.10.apk' | sha256sum --check
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Download **LAN-Shooter-v4.10.apk** below and install it on each Android phone. The APK uses the same signing certificate as v3.5.
+          
+          - Play offline against 1–7 bots across four maps and four modes.
+          - Host or join a LAN match on the same Wi-Fi network.
+          - Play online with four-digit room codes, lobby chat and host-controlled match starts.
+          - Includes updated movement, shooting and hit detection.
+          
+          APK SHA-256
+          
+          `ccfa12acc2a024da79268c5d758cad1d35cc528916f523944471496bf7c23417`
+          NOTES
+          gh release create v4.10 downloads/LAN-Shooter-v4.10.apk --target "$GITHUB_SHA" --title "LAN Shooter v4.10 for Android" --notes-file "$RUNNER_TEMP/notes.md" --latest
